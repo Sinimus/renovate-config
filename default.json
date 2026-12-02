@@ -75,6 +75,11 @@
       "enabled": false
     },
     {
+      "description": "A .python-version file is a Python runtime pin like requires-python: raising it alone breaks uv (kuzu-mcp-server #22, 2 December 2026: 3.12 became 3.15 inside the weekly group, and the lock file update failed against requires-python >=3.12,<3.14). The runtime moves in its own deliberate PR.",
+      "matchManagers": ["pyenv"],
+      "enabled": false
+    },
+    {
       "matchUpdateTypes": ["major"],
       "addLabels": ["major"]
     },

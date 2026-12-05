@@ -62,6 +62,8 @@ mutate security-major-apart  default.json '.vulnerabilityAlerts.separateMajorMin
 mutate actions-major-merged  default.json '(.packageRules[] | select(.groupSlug == "github-actions-major")).automerge = true'
 mutate pin-unversioned       default.json '(.packageRules[] | select(.pinDigests == true)) |= del(.matchCurrentValue)'
 mutate docker-age-by-name    default.json '(.packageRules[] | select(.matchManagers == ["dockerfile"] and has("minimumReleaseAge"))).matchPackageNames = ["python"]'
+mutate digest-age-all-ghcr   default.json '(.packageRules[] | select(.matchPackageNames == ["!ghcr.io/**"])) |= del(.matchPackageNames)'
+mutate digest-age-all-types  default.json '(.packageRules[] | select(.matchPackageNames == ["!ghcr.io/**"])).matchUpdateTypes = ["digest","minor","patch"]'
 mutate docker-age-missing    default.json '.packageRules |= map(select((.matchManagers == ["dockerfile"] and has("minimumReleaseAge")) | not))'
 mutate docker-minor-on       default.json '(.packageRules[] | select(.matchManagers == ["dockerfile"] and .enabled == false)).matchUpdateTypes = ["major"]'
 mutate docker-version-bumps-on default.json '.packageRules |= map(select((.matchManagers == ["dockerfile"] and .enabled == false) | not))'

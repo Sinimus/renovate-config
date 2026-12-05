@@ -56,6 +56,13 @@
       "minimumReleaseAge": null
     },
     {
+      "description": "Docker Hub often has no release time for a digest update either: Renovate ages it by the newest version its tag matches, and the Docker Hub API refuses anonymous paging past the first 1000 tags (postgres:18-alpine held Sinimus/server#232 and its whole group from 28 November 2026). Digest updates outside GHCR are raised without the age check; a digest is a rebuild of the same tag, and a new version still waits 7 days. Third-party GHCR images keep the rule.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["!ghcr.io/**"],
+      "matchUpdateTypes": ["digest"],
+      "minimumReleaseAge": null
+    },
+    {
       "description": "One PR per repository for everything that is not a major update. Major updates keep one PR per dependency (monorepo groups from config:recommended still apply).",
       "matchUpdateTypes": ["minor", "patch", "pin", "digest", "pinDigest"],
       "groupName": "weekly updates",

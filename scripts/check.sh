@@ -85,10 +85,11 @@ d=default.json
 [ "$(jq -r '.automerge' $d)" = "false" ] || fail "top-level automerge must be false"
 jq -e '.extends | index("helpers:pinGitHubActionDigests")' $d >/dev/null || fail "Actions are not pinned"
 
-# OSV alerts on; the GHCR age waiver covers only the owner's images and only digests.
+# OSV alerts on; the docker age waivers cover only digests: the owner's GHCR images, and every image outside
+# GHCR (Docker Hub has no time for a digest of a tag past its first 1000 tags). Third-party GHCR keeps the rule.
 [ "$(jq -r '.osvVulnerabilityAlerts' $d)" = "true" ] || fail "osvVulnerabilityAlerts is not on"
-[ "$(jq -c '[.packageRules[] | select(.matchDatasources == ["docker"] and has("minimumReleaseAge") and .minimumReleaseAge == null) | {p: .matchPackageNames, u: .matchUpdateTypes}]' $d)" = '[{"p":["ghcr.io/sinimus/**"],"u":["digest"]}]' ] \
-  || fail "the docker age waiver must be exactly ghcr.io/sinimus/** digests"
+[ "$(jq -c '[.packageRules[] | select(.matchDatasources == ["docker"] and has("minimumReleaseAge") and .minimumReleaseAge == null) | {p: .matchPackageNames, u: .matchUpdateTypes}]' $d)" = '[{"p":["ghcr.io/sinimus/**"],"u":["digest"]},{"p":["!ghcr.io/**"],"u":["digest"]}]' ] \
+  || fail "the docker age waivers must be exactly ghcr.io/sinimus/** digests and digests outside ghcr.io"
 # Base images of a Dockerfile: only the digest moves (minor and major off) and the age check is off,
 # because a floating tag has no reliable release time. Exactly one rule each, scoped to the dockerfile manager.
 jq -e '[.packageRules[] | select(.matchManagers == ["dockerfile"] and has("minimumReleaseAge") and .minimumReleaseAge == null)]

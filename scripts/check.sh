@@ -70,7 +70,7 @@ fi
 
 # 2. Invariants of default.json.
 d=default.json
-[ "$(jq -r '.minimumReleaseAge' $d)" = "7 days" ] || fail "minimumReleaseAge is not 7 days"
+[ "$(jq -r '.minimumReleaseAge' $d)" = "3 days" ] || fail "minimumReleaseAge is not 3 days"
 # Security PRs: 2-day fast path (r616); since RS261122-8 (22 November 2026) Renovate merges them itself, in
 # every repository, once every check run is green (platformAutomerge off, as in classes B and C). Renovate
 # applies vulnerabilityAlerts as the last package rule of each alert, so this wins over the classes.
@@ -188,7 +188,7 @@ for f in default.json lockfile.json github-binaries.json; do
 done
 
 # Digest pin of the last FROM only for versioned tags (an unversioned tag has no release timestamp,
-# so the 7-day rule would hold its digest updates forever).
+# so the 3-day rule would hold its digest updates forever).
 jq -e '[.packageRules[] | select(.pinDigests == true)] | length == 1
   and (.[0].matchManagers == ["dockerfile"]) and (.[0].matchDepTypes == ["final"]) and (.[0].matchCurrentValue == "/^\\d/")' $d >/dev/null \
   || fail "pinDigests must cover only the final stage of a Dockerfile with a versioned tag"

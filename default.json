@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Sinimus shared Renovate config: weekly grouped PRs, 7-day release age, SHA-pinned Actions, automerge only by class B (tooling, non-deploying repositories) or class C (repositories with browser tests before deploy, or with an image the server deploys through its own gated PR), rulings r617 and RS261122-8; security PRs merge themselves after every check run is green.",
+  "description": "Sinimus shared Renovate config: weekly grouped PRs, 3-day release age, SHA-pinned Actions, automerge only by class B (tooling, non-deploying repositories) or class C (repositories with browser tests before deploy, or with an image the server deploys through its own gated PR), rulings r617 and RS261122-8; security PRs merge themselves after every check run is green.",
   "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
   "timezone": "Europe/Prague",
   "schedule": ["* 5-20 * * 1"],
@@ -8,7 +8,7 @@
   "rebaseWhen": "conflicted",
   "labels": ["dependencies"],
   "prConcurrentLimit": 5,
-  "minimumReleaseAge": "7 days",
+  "minimumReleaseAge": "3 days",
   "internalChecksFilter": "strict",
   "automerge": false,
   "vulnerabilityAlerts": {
@@ -49,14 +49,14 @@
       "minimumReleaseAge": null
     },
     {
-      "description": "GHCR returns no release timestamps, so the 7-day rule would hold a digest update forever. Waived only for the owner's own images built by CI; third-party GHCR images (uv, text-embeddings-inference, onecli) keep the rule.",
+      "description": "GHCR returns no release timestamps, so the 3-day rule would hold a digest update forever. Waived only for the owner's own images built by CI; third-party GHCR images (uv, text-embeddings-inference, onecli) keep the rule.",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["ghcr.io/sinimus/**"],
       "matchUpdateTypes": ["digest"],
       "minimumReleaseAge": null
     },
     {
-      "description": "Docker Hub often has no release time for a digest update either: Renovate ages it by the newest version its tag matches, and the Docker Hub API refuses anonymous paging past the first 1000 tags (postgres:18-alpine held Sinimus/server#232 and its whole group from 28 November 2026). Digest updates outside GHCR are raised without the age check; a digest is a rebuild of the same tag, and a new version still waits 7 days. Third-party GHCR images keep the rule.",
+      "description": "Docker Hub often has no release time for a digest update either: Renovate ages it by the newest version its tag matches, and the Docker Hub API refuses anonymous paging past the first 1000 tags (postgres:18-alpine held Sinimus/server#232 and its whole group from 28 November 2026). Digest updates outside GHCR are raised without the age check; a digest is a rebuild of the same tag, and a new version still waits 3 days. Third-party GHCR images keep the rule.",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["!ghcr.io/**"],
       "matchUpdateTypes": ["digest"],
@@ -98,7 +98,7 @@
       "groupSlug": "github-actions-major"
     },
     {
-      "description": "Pin the last FROM of a Dockerfile to its digest, so the base image moves only through a PR that waited 7 days. Only for versioned tags: an unversioned tag (stable-alpine, latest) has no release timestamp, and its digest updates would wait forever under the 7-day rule.",
+      "description": "Pin the last FROM of a Dockerfile to its digest, so the base image moves only through a PR that waited 3 days. Only for versioned tags: an unversioned tag (stable-alpine, latest) has no release timestamp, and its digest updates would wait forever under the 3-day rule.",
       "matchManagers": ["dockerfile"],
       "matchDepTypes": ["final"],
       "matchCurrentValue": "/^\\d/",
@@ -111,7 +111,7 @@
       "enabled": false
     },
     {
-      "description": "A release time for a base image is not reliably available (GHCR sends none, and the Docker Hub API refuses anonymous paging past 1000 tags), so under the 7-day rule a base image digest waits forever and holds the whole weekly group. Base images in a Dockerfile are raised without the age check; the 7-day rule stays for libraries.",
+      "description": "A release time for a base image is not reliably available (GHCR sends none, and the Docker Hub API refuses anonymous paging past 1000 tags), so under the 3-day rule a base image digest waits forever and holds the whole weekly group. Base images in a Dockerfile are raised without the age check; the 3-day rule stays for libraries.",
       "matchManagers": ["dockerfile"],
       "minimumReleaseAge": null
     },

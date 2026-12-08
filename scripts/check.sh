@@ -179,11 +179,14 @@ jq -e --argjson B "$B" '
   || fail "Actions in deploying workflows must be a later rule with automerge false"
 
 # The GHCR credential is a reference to a Mend app secret, never a value: this repository is public.
-[ "$(jq -c '.hostRules | map({matchHost, hostType, token})' $d)" = '[{"matchHost":"ghcr.io","hostType":"docker","token":"{{ secrets.GHCR_READ_TOKEN }}"}]' ] \
-  || fail "hostRules must be exactly ghcr.io (docker) with the token {{ secrets.GHCR_READ_TOKEN }}"
+# Basic auth (username and password), never a token: a token-only rule reaches https://ghcr.io/token as
+# "Bearer <PAT>", which GHCR refuses with 401 for a private repository ("No docker auth found").
+[ "$(jq -c '.hostRules | map({matchHost, hostType, username, password, token})' $d)" = '[{"matchHost":"ghcr.io","hostType":"docker","username":"Sinimus","password":"{{ secrets.GHCR_READ_TOKEN }}","token":null}]' ] \
+  || fail "hostRules must be exactly ghcr.io (docker) with username Sinimus and the password {{ secrets.GHCR_READ_TOKEN }}, no token"
+# A username is not a credential; a token or a password is only ever a {{ secrets.NAME }} reference.
 for f in default.json lockfile.json github-binaries.json; do
-  jq -e '[.. | objects | select(has("token") or has("password") or has("username"))
-    | [.token, .password, .username] | map(select(. != null))[] | select(test("^\\{\\{ secrets\\.[A-Z0-9_]+ \\}\\}$") | not)] | length == 0' "$f" >/dev/null \
+  jq -e '[.. | objects | select(has("token") or has("password"))
+    | [.token, .password] | map(select(. != null))[] | select(test("^\\{\\{ secrets\\.[A-Z0-9_]+ \\}\\}$") | not)] | length == 0' "$f" >/dev/null \
     || fail "$f holds a credential that is not a {{ secrets.NAME }} reference"
 done
 

@@ -24,10 +24,11 @@
   "osvVulnerabilityAlerts": true,
   "hostRules": [
     {
-      "description": "Read access to the owner's private GHCR images (ghcr.io/sinimus/*), so Renovate sees their digests (Dependency Dashboard of Sinimus/server: \"No docker auth found\"). The value is the Mend app secret GHCR_READ_TOKEN (Credentials of the organization), never a token in the repository.",
+      "description": "Read access to the owner's private GHCR images (ghcr.io/sinimus/*), so Renovate sees their digests (Dependency Dashboard of Sinimus/server: \"No docker auth found\"). Username and password, not token: Renovate sends a token-only rule as \"Authorization: Bearer <PAT>\" to https://ghcr.io/token, which GHCR answers with 401 for a private repository, while Basic auth with the same PAT gets a pull token (the form Renovate's own GitHub rule for ghcr.io uses). The password is the Mend app secret GHCR_READ_TOKEN (Credentials of the organization), never a token in the repository; the username is not checked by GHCR.",
       "matchHost": "ghcr.io",
       "hostType": "docker",
-      "token": "{{ secrets.GHCR_READ_TOKEN }}"
+      "username": "Sinimus",
+      "password": "{{ secrets.GHCR_READ_TOKEN }}"
     }
   ],
   "packageRules": [

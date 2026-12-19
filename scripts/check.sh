@@ -100,8 +100,27 @@ jq -e '[.packageRules[] | select(.matchManagers == ["dockerfile"] and .enabled =
   || fail "Dockerfile base images must have major and minor updates off, and only those"
 jq -e '.packageRules[] | select(.groupSlug == "github-actions") | .matchManagers == ["github-actions"] and (.matchUpdateTypes | index("major") | not)' $d >/dev/null \
   || fail "GitHub Actions group missing or includes major updates"
-jq -e '[.packageRules[] | select(.groupSlug == "github-actions-major")] | length == 1 and (.[0].matchManagers == ["github-actions"]) and (.[0].matchUpdateTypes == ["major"]) and (.[0].automerge != true)' $d >/dev/null \
+jq -e '[.packageRules[] | select(.groupSlug == "github-actions-major")] | length == 1 and (.[0].matchManagers == ["github-actions"]) and (.[0].matchDepTypes == ["action"]) and (.[0].matchUpdateTypes == ["major"]) and (.[0].automerge != true)' $d >/dev/null \
   || fail "major Actions must be one group per repository, never automerged"
+jq -e '[.packageRules[] | select(.groupSlug == "github-actions-versions-major")] | length == 1 and (.[0].matchManagers == ["github-actions"]) and (.[0].matchDepTypes == ["!action"]) and (.[0].matchUpdateTypes == ["major"]) and (.[0].automerge != true)' $d >/dev/null \
+  || fail "major updates of github-actions besides Actions must be their own group, never automerged"
+
+# Major updates are migrations (RM261219-5, -7): one rule over every manager makes them wait for
+# Dependency Dashboard approval, one later rule exempts major Actions, and security fixes never wait.
+jq -e '[.packageRules[] | select(.dependencyDashboardApproval == true)] | length == 1
+  and ((.[0] | keys) - ["description"] == ["dependencyDashboardApproval", "matchUpdateTypes"])
+  and (.[0].matchUpdateTypes == ["major"])' $d >/dev/null \
+  || fail "major updates must wait for Dependency Dashboard approval in exactly one rule over every manager"
+jq -e '.packageRules as $p
+  | ([range(0; $p | length) | select($p[.].dependencyDashboardApproval == true)][0]) as $on
+  | ([range(0; $p | length) | select($p[.].dependencyDashboardApproval == false)]) as $off
+  | ($off | length) == 1 and $off[0] > $on
+    and ($p[$off[0]].matchManagers == ["github-actions"])
+    and ($p[$off[0]].matchDepTypes == ["action"])
+    and ($p[$off[0]].matchUpdateTypes == ["major"])' $d >/dev/null \
+  || fail "the approval exception must be exactly one later rule for major Actions"
+jq -e '.vulnerabilityAlerts.dependencyDashboardApproval == false' $d >/dev/null \
+  || fail "security fixes must never wait for Dependency Dashboard approval"
 
 # 3. Automerge classes (r617).
 # Every automerge: true anywhere in the preset sits in the three class rules below or in vulnerabilityAlerts

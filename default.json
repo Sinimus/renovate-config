@@ -19,7 +19,8 @@
     "platformAutomerge": false,
     "groupName": "security updates",
     "groupSlug": "security",
-    "separateMajorMinor": false
+    "separateMajorMinor": false,
+    "dependencyDashboardApproval": false
   },
   "osvVulnerabilityAlerts": true,
   "hostRules": [
@@ -92,11 +93,32 @@
       "addLabels": ["major"]
     },
     {
-      "description": "Every major update the github-actions manager finds (Actions, runner images, runtime versions in with:): one PR per repository instead of one per dependency. Never automerged.",
+      "description": "Every major update of an Action (uses: owner/action): one PR per repository instead of one per dependency. Never automerged. Raised without Dependency Dashboard approval (exception below).",
       "matchManagers": ["github-actions"],
+      "matchDepTypes": ["action"],
       "matchUpdateTypes": ["major"],
       "groupName": "github-actions major",
       "groupSlug": "github-actions-major"
+    },
+    {
+      "description": "Major updates the github-actions manager finds besides Actions (runner images, runtime versions in with:, service and container images): their own group, so the approval rule below does not hold the Actions group back (one approval-gated update holds its whole branch).",
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["!action"],
+      "matchUpdateTypes": ["major"],
+      "groupName": "github-actions versions major",
+      "groupSlug": "github-actions-versions-major"
+    },
+    {
+      "description": "A major update is a migration, not a routine PR (owner's rulings RM261219-5 and RM261219-7, 19 December 2026): no branch or PR until it is ticked in the Dependency Dashboard (Pending Approval). Security fixes are not affected: vulnerabilityAlerts sets dependencyDashboardApproval false and is applied last.",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Exception: major updates of Actions keep coming as a PR; CI of the PR is their test.",
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["action"],
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": false
     },
     {
       "description": "Pin the last FROM of a Dockerfile to its digest, so the base image moves only through a PR that waited 7 days. Only for versioned tags: an unversioned tag (stable-alpine, latest) has no release timestamp, and its digest updates would wait forever under the 7-day rule.",

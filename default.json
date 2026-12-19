@@ -13,7 +13,7 @@
   "automerge": false,
   "vulnerabilityAlerts": {
     "labels": ["dependencies", "security"],
-    "minimumReleaseAge": "2 days",
+    "minimumReleaseAge": "3 days",
     "automerge": true,
     "automergeType": "pr",
     "platformAutomerge": false,

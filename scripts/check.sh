@@ -71,10 +71,10 @@ fi
 # 2. Invariants of default.json.
 d=default.json
 [ "$(jq -r '.minimumReleaseAge' $d)" = "7 days" ] || fail "minimumReleaseAge is not 7 days"
-# Security PRs: 2-day fast path (r616); since RS261122-8 (22 November 2026) Renovate merges them itself, in
+# Security PRs: 3-day fast path (r616; 3 days since RM261219-12, one boundary with uv exclude-newer, RS261206-12); since RS261122-8 (22 November 2026) Renovate merges them itself, in
 # every repository, once every check run is green (platformAutomerge off, as in classes B and C). Renovate
 # applies vulnerabilityAlerts as the last package rule of each alert, so this wins over the classes.
-[ "$(jq -r '.vulnerabilityAlerts.minimumReleaseAge' $d)" = "2 days" ] || fail "vulnerabilityAlerts age is not 2 days"
+[ "$(jq -r '.vulnerabilityAlerts.minimumReleaseAge' $d)" = "3 days" ] || fail "vulnerabilityAlerts age is not 3 days"
 [ "$(jq -c '.vulnerabilityAlerts | {automerge, automergeType, platformAutomerge}' $d)" = '{"automerge":true,"automergeType":"pr","platformAutomerge":false}' ] \
   || fail "vulnerabilityAlerts must automerge as a PR only after every check run (platformAutomerge false)"
 # One security PR per repository (r666): Renovate's default groupName null keeps every fix in its own
